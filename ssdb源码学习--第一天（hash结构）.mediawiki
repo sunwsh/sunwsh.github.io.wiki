@@ -1,10 +1,9 @@
-1. ssdb中的 name，key都是不能超过 SSDB_KEY_LEN_MAX= 255;
+1. ssdb中的 name，key都是不能超过 SSDB_KEY_LEN_MAX= 255。
 2. ssdb中hash结构，key 实际上是好长的拼装；
-  （由于leveldb是跳表结构(SkipList)，所以ssdb 这个name+key 占用很多空间）
+  （由于leveldb是跳表结构(SkipList)，所以ssdb 这个name+key 占用很多空间）；
    std::string dbkey = encode_hash_key(name, key);
    leveldb::Status s = db->Get(leveldb::ReadOptions(), dbkey, val);
-   std::string encode_hash_key(const Bytes &name, const Bytes &key)
-   {
+   std::string encode_hash_key(const Bytes &name, const Bytes &key){
 		std::string buf;
 		buf.append(1, DataType::HASH);
 		buf.append(1, (uint8_t)name.size());
@@ -13,6 +12,7 @@
 		buf.append(key.data(), key.size());
 		return buf;
   }
+
 3. ssdb中multi_hget 最好不要用，效率不高 应该用 hscan，下面这段是multi_hget，看得出是在循环调用（ serv->ssdb->hget） 
   int proc_multi_hget(NetworkServer *net, Link *link, const Request &req, Response *resp){
 	CHECK_NUM_PARAMS(3);
