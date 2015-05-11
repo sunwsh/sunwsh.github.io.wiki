@@ -20,9 +20,9 @@
       void set_proc(const std::string &cmd, proc_t proc);
       Command* get_proc(const Bytes &str);
    };
-2. ssdb线程数是写死在 代码中的  ，
-    static const int READER_THREADS = 10;
-    static const int WRITER_THREADS = 1;
+2. ssdb是多线程的，读，写线程数是写死在代码中的，还有后台线程，同步线程等：
+    static const int READER_THREADS = 10;   //读线程（工作线程）
+    static const int WRITER_THREADS = 1;    //写线程（发送线程）
     2015-05-09 09:31:30.253 [DEBUG] worker.cpp(17): writer 0 init
     2015-05-09 09:31:30.253 [DEBUG] worker.cpp(17): reader 0 init
     2015-05-09 09:31:30.253 [DEBUG] worker.cpp(17): reader 9 init
@@ -34,9 +34,18 @@
     2015-05-09 09:31:30.253 [DEBUG] worker.cpp(17): reader 7 init
     2015-05-09 09:31:30.253 [DEBUG] worker.cpp(17): reader 8 init
     2015-05-09 09:31:30.253 [DEBUG] worker.cpp(17): reader 1 init
-3. ssdb启动时，使用 -d 参数，是为了fork新的进程，实现自动后台运行；
+3. ssdb启动时，可以使用 -d 参数，是为了fork新的进程，实现自动后台运行；
    if(app_args.is_daemon){
       daemonize();
+   }
+   int daemonize(const char *dir=NULL){
+      switch(fork()){
+      case -1:
+         return -1;
+      case 0:
+         break;
+      default:
+         exit(0);
    }
 4. ssdb 启动时 leveldb 参数设置；
    SSDB* SSDB::open(const Options &opt, const std::string &dir){
