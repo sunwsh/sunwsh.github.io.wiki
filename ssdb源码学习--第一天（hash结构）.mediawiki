@@ -1,4 +1,5 @@
 1. ssdb中的 name，key都是不能超过 SSDB_KEY_LEN_MAX= 255。
+
 2. ssdb中hash结构，key 实际上是好长的拼装；
   （由于leveldb是跳表结构(SkipList)，所以ssdb 这个name+key 占用很多空间）；
    std::string dbkey = encode_hash_key(name, key);
