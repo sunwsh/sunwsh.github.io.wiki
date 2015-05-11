@@ -1,4 +1,4 @@
-   我已经在用ssdb的hash结构，存储了很多数据了，但是我现在的用法正确吗？ 我是有hash结构合理吗？
+   我已经在用ssdb的hash结构，存储了很多数据了，但是我现在的用法正确吗？ 我使用hash结构合理吗？
 
 1. ssdb数据库说是类似redis，而且他们都有hash结构，但是他们的命名有点不同，ssdb 是（name，key，value） ，其实相对应的redis是（key，field，value），当然了对于使用函数上还是很像的；
    那么问题来了，ssdb的hash 和redis的hash结构，使用上一样吗？
