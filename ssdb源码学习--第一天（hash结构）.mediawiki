@@ -5,13 +5,13 @@
    std::string dbkey = encode_hash_key(name, key);
    leveldb::Status s = db->Get(leveldb::ReadOptions(), dbkey, val);
    std::string encode_hash_key(const Bytes &name, const Bytes &key){
-		std::string buf;
-		buf.append(1, DataType::HASH);
-		buf.append(1, (uint8_t)name.size());
-		buf.append(name.data(), name.size());
-		buf.append(1, '=');
-		buf.append(key.data(), key.size());
-		return buf;
+    std::string buf;
+    buf.append(1, DataType::HASH);
+    buf.append(1, (uint8_t)name.size());
+    buf.append(name.data(), name.size());
+    buf.append(1, '=');
+    buf.append(key.data(), key.size());
+    return buf;
   }
 
 3. ssdb中multi_hget 最好不要用，效率不高 应该用 hscan，下面这段是multi_hget，看得出是在循环调用（ serv->ssdb->hget） 
