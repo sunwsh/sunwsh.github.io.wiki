@@ -30,31 +30,31 @@
          resp->push_back(key.String());
          resp->push_back(val);
        }
+      }
+      return 0;
     }
-    return 0;
-}
    应该使用hscan ，它的实现是这样的：
    HIterator* SSDBImpl::hscan(const Bytes &name, const Bytes &start, const Bytes &end, uint64_t limit){
-	std::string key_start, key_end;
-	key_start = encode_hash_key(name, start);
-	if(!end.empty()){
-		key_end = encode_hash_key(name, end);
-	}
-	return new HIterator(this->iterator(key_start, key_end, limit), name);
-   }
-   Iterator* SSDBImpl::iterator(const std::string &start, const std::string &end, uint64_t limit){
-	leveldb::Iterator *it;
-	leveldb::ReadOptions iterate_options;
-	iterate_options.fill_cache = false;
-	it = db->NewIterator(iterate_options);
-	it->Seek(start);
-	if(it->Valid() && it->key() == start){
-		it->Next();
-	}
-	return new Iterator(it, end, limit);
+    std::string key_start, key_end;
+    key_start = encode_hash_key(name, start);
+    if(!end.empty()){
+        key_end = encode_hash_key(name, end);
+    }
+    return new HIterator(this->iterator(key_start, key_end, limit), name);
+    }
+    Iterator* SSDBImpl::iterator(const std::string &start, const std::string &end, uint64_t limit){
+    leveldb::Iterator *it;
+    leveldb::ReadOptions iterate_options;
+    iterate_options.fill_cache = false;
+    it = db->NewIterator(iterate_options);
+    it->Seek(start);
+    if(it->Valid() && it->key() == start){
+       it->Next();
+    }
+    return new Iterator(it, end, limit);
     }
     template<typename Key, class Comparator>
     inline void SkipList<Key,Comparator>::Iterator::Next() {
      assert(Valid());
-      node_ = node_->Next(0);
+     node_ = node_->Next(0);
     }
