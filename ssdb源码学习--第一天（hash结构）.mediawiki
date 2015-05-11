@@ -1,7 +1,11 @@
-1. ssdb中的 name，key都是不能超过 SSDB_KEY_LEN_MAX= 255。
+   我已经在用ssdb的hash结构，存储了很多数据了，但是我现在的用法正确吗？ 我是有hash结构合理吗？
 
-2. ssdb中hash结构，key 实际上是好长的拼装；
-  （由于leveldb是跳表结构(SkipList)，所以ssdb 这个name+key 占用很多空间）；
+1. ssdb数据库说是类似redis，而且他们都有hash结构，但是他们的命名有点不同，ssdb 是（name，key，value） ，其实相对应的redis是（key，field，value），当然了对于使用函数上还是很像的；
+   那么问题来了，ssdb的hash 和redis的hash结构，使用上一样吗？
+   ssdb中（name，key）都是不能超过 SSDB_KEY_LEN_MAX= 255， redis就没这个限制。
+
+2. ssdb中hash结构是（name，key，value），但leveldb是跳表结构(SkipList)存储的只有（key，value）；
+  （leveldb的 key 实际上是好长的拼装，对应到ssdb 是 name+key，占用了很多空间）；
    std::string dbkey = encode_hash_key(name, key);
    leveldb::Status s = db->Get(leveldb::ReadOptions(), dbkey, val);
    std::string encode_hash_key(const Bytes &name, const Bytes &key){
