@@ -16,23 +16,23 @@
 
 3. ssdb中multi_hget 最好不要用，效率不高 应该用 hscan，下面这段是multi_hget，看得出是在循环调用（ serv->ssdb->hget） 
   int proc_multi_hget(NetworkServer *net, Link *link, const Request &req, Response *resp){
-	CHECK_NUM_PARAMS(3);
-	SSDBServer *serv = (SSDBServer *)net->data;
-	resp->push_back("ok");
-	Request::const_iterator it=req.begin() + 1;
-	const Bytes name = *it;
-	it ++;
-	for(; it!=req.end(); it+=1){
-		const Bytes &key = *it;
-		std::string val;
-		int ret = serv->ssdb->hget(name, key, &val);
-		if(ret == 1){
-			resp->push_back(key.String());
-			resp->push_back(val);
-		}
-	}
-	return 0;
-     }
+    CHECK_NUM_PARAMS(3);
+    SSDBServer *serv = (SSDBServer *)net->data;
+    resp->push_back("ok");
+    Request::const_iterator it=req.begin() + 1;
+    const Bytes name = *it;
+    it ++;
+    for(; it!=req.end(); it+=1){
+       const Bytes &key = *it;
+       std::string val;
+       int ret = serv->ssdb->hget(name, key, &val);
+       if(ret == 1){
+         resp->push_back(key.String());
+         resp->push_back(val);
+       }
+    }
+    return 0;
+}
    应该使用hscan ，它的实现是这样的：
    HIterator* SSDBImpl::hscan(const Bytes &name, const Bytes &start, const Bytes &end, uint64_t limit){
 	std::string key_start, key_end;
