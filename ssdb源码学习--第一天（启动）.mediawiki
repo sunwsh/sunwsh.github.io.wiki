@@ -1,13 +1,25 @@
    我是已经使用了一个多月的ssdb，但是对它内部的实现都没看过，只知道它是使用了leveldb存储引擎，leveldb以前看过一些它的源码分析，就到此为止了；结果今天线上的ssdb真的出故障了，不知道为什么ssdb挂掉了。修复问题后，开始思考：
    ssdb内部是如何运作的？它是如何使用leveldb的？它的同步策论，各种数据结构是如何实现的？
 
-1. ssdb命令处理函数在  serv.cpp 中注册的.
+1. ssdb命令的处理函数在serv.cpp中注册的.在启动时注册每个命令到一个（class ProcMap）中：
+   typedef __gnu_cxx::hash_map<Bytes, Command *, BytesHash, BytesEqual> proc_map_t;
    #define DEF_PROC(f) int proc_##f(NetworkServer *net, Link *link, const Request &req, Response *resp)
    #define PROC(c, f)     net->proc_map.set_proc(#c, f, proc_##c)
    DEF_PROC(get);
    void SSDBServer::reg_procs(NetworkServer *net){
       PROC(get, "r");
    }
+   class ProcMap
+   {
+   private:
+      proc_map_t proc_map;
+   public:
+      ProcMap();
+      ~ProcMap();
+      void set_proc(const std::string &cmd, const char *sflags, proc_t proc);
+      void set_proc(const std::string &cmd, proc_t proc);
+      Command* get_proc(const Bytes &str);
+   };
 2. ssdb线程数是写死在 代码中的  ，
     static const int READER_THREADS = 10;
     static const int WRITER_THREADS = 1;
