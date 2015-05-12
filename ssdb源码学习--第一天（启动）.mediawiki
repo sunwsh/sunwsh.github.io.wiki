@@ -70,3 +70,12 @@
    ./ssdb-server -s stop ./ssdb_shenqu.conf
    重启：
    ./ssdb-server -s restart -d ./ssdb_shenqu.conf
+6. ssdb 网络连接数也是写死到代码中的，只有 1024*8 个 
+   class Fdevents{
+      public:
+          typedef std::vector<struct Fdevent *> events_t;
+      private:
+          static const int MAX_FDS = 8 * 1024;
+          int ep_fd;
+          struct epoll_event ep_events[MAX_FDS];
+   }
