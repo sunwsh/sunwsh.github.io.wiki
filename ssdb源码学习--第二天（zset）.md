@@ -1,11 +1,11 @@
  原来看zset 的写入其实是更新了三个数据：
 1. 记录zset的记录总数。
-                std::string encode_zsize_key(const Bytes &name){
-			std::string buf;
-			buf.append(1, DataType::ZSIZE);
-			buf.append(name.data(), name.size());
-			return buf;
-		}
+               std::string encode_zsize_key(const Bytes &name){
+                  std::string buf;
+                  buf.append(1, DataType::ZSIZE);
+                  buf.append(name.data(), name.size());
+                  return buf;
+              }
 2.  按照分数排序的排行榜 key=（name+score+key） 
            std::string encode_zscore_key(const Bytes & name, const Bytes &key, const Bytes &score){
 			std::string buf;
