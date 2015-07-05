@@ -1,13 +1,13 @@
  原来看zset 的写入其实是更新了三个数据：
 1. 记录zset的记录总数。
-               std::string encode_zsize_key(const Bytes &name){
+              ` std::string encode_zsize_key(const Bytes &name){
                   std::string buf;
                   buf.append(1, DataType::ZSIZE);
                   buf.append(name.data(), name.size());
                   return buf;
-              }
+               }`
 2.  按照分数排序的排行榜 key=（name+score+key） 
-           std::string encode_zscore_key(const Bytes & name, const Bytes &key, const Bytes &score){
+          `std::string encode_zscore_key(const Bytes & name, const Bytes &key, const Bytes &score){
 			std::string buf;
 			buf.append(1, DataType::ZSCORE);
 			buf.append(1, (uint8_t)name.size());
@@ -25,9 +25,9 @@
 			buf.append(1, '=');
 			buf.append(key.data(), key.size());
 			return buf;
-		}
+		}` 
 3. 按照（name + key）对应score值的（kv存储）
-            std::string encode_zset_key(const Bytes &name, const Bytes &key){
+           `std::string encode_zset_key(const Bytes &name, const Bytes &key){
 			std::string buf;
 			buf.append(1, DataType::ZSET);
 			buf.append(1, (uint8_t)name.size());
@@ -35,7 +35,7 @@
 			buf.append(1, (uint8_t)key.size());
 			buf.append(key.data(), key.size());
 			return buf;
-		}
+		}` 
 
 下面以zset写入命令看，是如何更新这个三块数据库的。
             // returns the number of newly added items
